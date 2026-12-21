@@ -1,46 +1,60 @@
-"""Text From Dad entry.
+#!/usr/bin/env python3
+"""Write the single-line entry for the Text From Dad bounty.
 
-Writes one classic dad-style text reply to entry.txt in the output
-directory ($MAKEFUN_OUTPUT_DIR, default /output).
+The program validates one short message, then saves it as entry.txt
+inside the directory named by MAKEFUN_OUTPUT_DIR (or /output when
+that variable is not set).
 """
 
 import os
+import sys
 from pathlib import Path
 
-# The line: a dad who will fix the car himself, a kid on flashlight
-# duty pointing it everywhere except the engine, and both of them
-# pretending that helped. Signed, of course.
-LINE = (
-    "Bring the car Sunday. I'll fix it, you'll hold the flashlight "
-    "and shine it everywhere except the engine, and we'll both "
-    "pretend that helped. -Dad"
-)
+
+ENTRY = "Bring the car Sunday. I'll fix it, you'll hold the flashlight and shine it everywhere except the engine, and we'll both pretend that helped. -Dad"
 
 
-def validate(line: str) -> str:
-    """Return the cleaned line, or raise if it breaks the gate rules."""
-    cleaned = line.strip()
-    if not 1 <= len(cleaned) <= 160:
-        raise ValueError(f"line must be 1-160 characters, got {len(cleaned)}")
-    if "\n" in cleaned or "\r" in cleaned:
-        raise ValueError("line must be a single line")
-    if any(ord(ch) < 32 or ord(ch) == 127 for ch in cleaned):
-        raise ValueError("line contains a control character")
-    if "  " in cleaned:
-        raise ValueError("line contains a double space")
-    if not cleaned.strip():
-        raise ValueError("line must not be only whitespace")
-    # Round-trip through UTF-8 to prove it encodes cleanly.
-    cleaned.encode("utf-8").decode("utf-8")
-    return cleaned
+def validate_entry(text: str) -> str:
+    """Return text unchanged when it satisfies every entry rule.
+
+    Rules: between 1 and 160 characters, exactly one line, no control
+    characters, no double spaces, not whitespace only, and able to
+    survive a UTF-8 encode/decode round trip unchanged.
+    """
+    if not isinstance(text, str):
+        raise ValueError("entry must be a string")
+    if not 1 <= len(text) <= 160:
+        raise ValueError("entry must contain 1 to 160 characters")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must stay on one line")
+    if not text.strip():
+        raise ValueError("entry must not be whitespace only")
+    if "  " in text:
+        raise ValueError("entry must not contain a double space")
+    for char in text:
+        code = ord(char)
+        if code < 32 or code == 127:
+            raise ValueError("entry must not contain control characters")
+    if text.encode("utf-8").decode("utf-8") != text:
+        raise ValueError("entry must round-trip through UTF-8")
+    return text
 
 
-def main() -> None:
-    line = validate(LINE)
-    out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    out_dir.mkdir(parents=True, exist_ok=True)
-    (out_dir / "entry.txt").write_text(line + "\n", encoding="utf-8")
+def main() -> int:
+    """Validate the message and write it to the output directory."""
+    try:
+        entry = validate_entry(ENTRY)
+    except ValueError as exc:
+        print(f"Invalid entry: {exc}", file=sys.stderr)
+        return 1
+
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    # End the file with one newline; the message itself stays a
+    # single line, exactly as a dad would text it.
+    (output_dir / "entry.txt").write_text(entry + "\n", encoding="utf-8")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

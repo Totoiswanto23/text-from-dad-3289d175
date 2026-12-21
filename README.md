@@ -4,21 +4,24 @@
 [![rank](https://make.fun/badge/u-ikancesi-text-from-dad-3289d175/Totoiswanto23/text-from-dad-3289d175/rank.svg)](https://make.fun/bounty/u-ikancesi-text-from-dad-3289d175/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-ikancesi-text-from-dad-3289d175)
 [![reward](https://make.fun/badge/u-ikancesi-text-from-dad-3289d175/Totoiswanto23/text-from-dad-3289d175/reward.svg)](https://make.fun/bounty/u-ikancesi-text-from-dad-3289d175?utm_source=github&utm_medium=readme&utm_campaign=u-ikancesi-text-from-dad-3289d175)
 
-Entry for the make.fun bounty "Text From Dad": a small program that
-writes one dad-style text reply (he fixes the car, the kid holds the
-flashlight and shines it everywhere except the engine, signed
-"-Dad") to `entry.txt`.
+A tiny Python program that writes one dad-style text message to
+`entry.txt`. The joke lands on a familiar garage ritual: dad does the
+repair while you hold the flashlight, somehow pointing it everywhere
+except where he needs it, and both of you carry on as if that counts
+as helping. Before writing, the program checks that the message is a
+single line of 1 to 160 characters with no control characters and no
+double spaces, and that it round-trips cleanly through UTF-8.
 
 ## Run
 
-```sh
+```bash
 MAKEFUN_OUTPUT_DIR=/output python3 main.py
-cat /output/entry.txt
 ```
 
-`main.py` validates the line before writing: a single line of 1–160
-UTF-8 characters, no control characters, no double spaces.
+This creates the output directory if needed and writes the entry to
+`entry.txt` inside it. Without `MAKEFUN_OUTPUT_DIR`, the default
+output directory is `/output`.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT
