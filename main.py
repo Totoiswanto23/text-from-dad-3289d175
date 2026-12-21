@@ -1,6 +1,6 @@
 """Text From Dad entry.
 
-Writes one dad-style text reply to entry.txt in the output
+Writes one classic dad-style text reply to entry.txt in the output
 directory ($MAKEFUN_OUTPUT_DIR, default /output).
 """
 
